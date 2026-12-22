@@ -1,0 +1,59 @@
+; Passive SPI receiver (MOSI only), MSB first, 8-bit autopush.
+; GPIO0 = MOSI/DATA, GPIO1 = CLK, GPIO2 = CS (active low)
+;
+; Samples MOSI on the FALLING edge of CLK. Measured on the FT-710: the data
+; line changes at the rising edge, so it is only stable around the falling edge.
+;
+; When CS goes high, any partially received byte is discarded so the next
+; transfer always starts byte-aligned.
+
+.program spi_rx
+
+; JMP pin = CLK (GPIO1). CS (GPIO2) is polled while waiting for clock edges,
+; so a CS rise (clock stopped) always resets the byte alignment.
+
+.wrap_target
+restart:
+    mov isr, null           ; drop partial byte, reset shift counter
+    wait 0 gpio 2           ; wait for CS asserted (low)
+wait_high:                  ; wait for CLK high, abort if CS goes high
+    jmp pin, wait_low
+    mov osr, pins           ; read GPIO0..31 (bit0 MOSI, bit1 CLK, bit2 CS)
+    out null, 2             ; drop MOSI and CLK
+    out x, 1                ; x = CS
+    jmp x--, restart        ; CS high -> restart
+    jmp wait_high
+wait_low:                   ; wait for CLK falling edge, abort if CS goes high
+    jmp pin, still_high
+    in pins, 1              ; falling edge -> sample MOSI (autopush at 8 bits)
+    jmp wait_high
+still_high:
+    mov osr, pins
+    out null, 2
+    out x, 1
+    jmp x--, restart
+    jmp wait_low
+.wrap
+
+% c-sdk {
+static inline void spi_rx_program_init(PIO pio, uint sm, uint offset,
+                                       uint pin_mosi, uint pin_clk, uint pin_cs) {
+    pio_sm_config c = spi_rx_program_get_default_config(offset);
+
+    sm_config_set_in_pins(&c, pin_mosi);
+    sm_config_set_jmp_pin(&c, pin_clk);
+    // shift left (MSB first), autopush at 8 bits -> byte lands in bits 7:0
+    sm_config_set_in_shift(&c, false, true, 8);
+    sm_config_set_fifo_join(&c, PIO_FIFO_JOIN_RX);
+    sm_config_set_clkdiv(&c, 1.0f);
+
+    pio_gpio_init(pio, pin_mosi);
+    pio_gpio_init(pio, pin_clk);
+    pio_gpio_init(pio, pin_cs);
+    pio_sm_set_consecutive_pindirs(pio, sm, pin_mosi, 1, false);
+    pio_sm_set_consecutive_pindirs(pio, sm, pin_clk, 1, false);
+    pio_sm_set_consecutive_pindirs(pio, sm, pin_cs, 1, false);
+
+    pio_sm_init(pio, sm, offset, &c);
+}
+%}

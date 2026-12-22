@@ -1,0 +1,23 @@
+; Free-running sampler: one 3-bit sample (GPIO0..2) per PIO cycle.
+; bit0 = GPIO0 (MOSI), bit1 = GPIO1 (CLK), bit2 = GPIO2 (CS)
+; 10 samples are packed into each 30-bit word, first sample in bits 29:27.
+
+.program la_capture
+
+.wrap_target
+    in pins, 3
+.wrap
+
+% c-sdk {
+static inline void la_capture_program_init(PIO pio, uint sm, uint offset,
+                                           uint pin_base, float div) {
+    pio_sm_config c = la_capture_program_get_default_config(offset);
+    sm_config_set_in_pins(&c, pin_base);
+    sm_config_set_in_shift(&c, false, true, 30);
+    sm_config_set_fifo_join(&c, PIO_FIFO_JOIN_RX);
+    sm_config_set_clkdiv(&c, div);
+    for (uint i = 0; i < 3; i++) pio_gpio_init(pio, pin_base + i);
+    pio_sm_set_consecutive_pindirs(pio, sm, pin_base, 3, false);
+    pio_sm_init(pio, sm, offset, &c);
+}
+%}
