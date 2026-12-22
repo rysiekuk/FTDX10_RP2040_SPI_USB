@@ -1,5 +1,5 @@
 /*
- * FT-710 spectrum SPI -> USB CDC bridge for RP2040-Zero
+ * FTDX10 spectrum SPI -> USB CDC bridge for RP2040-Zero
  *
  *  GPIO0 = MOSI/DATA, GPIO1 = CLK, GPIO2 = CS, 3.3 V logic, ~2 MHz SPI clock
  *
@@ -14,7 +14,7 @@
  */
 #define MODE_DIAG 0   /* 0 = bridge (binary frames over USB CDC), 5 = CS-framing check (text), 1/3/4 = older diagnostics */
 
-/* The FT-710 bus sends zeros in bytes 4080..4095. With INJECT_MARKER=1 the bridge writes the
+/* The FTDX10 bus sends zeros in bytes 4080..4095. With INJECT_MARKER=1 the bridge writes the
  * 16-byte end marker FF 01 EE 01 ... there (only if those bytes are all zero) so the PC side
  * can resynchronise on it. Set to 0 to forward the frame completely untouched. */
 #define INJECT_MARKER 1

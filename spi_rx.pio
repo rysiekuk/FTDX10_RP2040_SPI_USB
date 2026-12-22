@@ -1,7 +1,7 @@
 ; Passive SPI receiver (MOSI only), MSB first, 8-bit autopush.
 ; GPIO0 = MOSI/DATA, GPIO1 = CLK, GPIO2 = CS (active low)
 ;
-; Samples MOSI on the FALLING edge of CLK. Measured on the FT-710: the data
+; Samples MOSI on the FALLING edge of CLK. Measured on the FTDX10: the data
 ; line changes at the rising edge, so it is only stable around the falling edge.
 ;
 ; When CS goes high, any partially received byte is discarded so the next
