@@ -1,6 +1,6 @@
-# FT-710 SPI to USB CDC bridge
+# FTDX10 SPI to USB CDC bridge
 
-RP2040 firmware that captures the FT-710 SPI data stream and sends valid
+RP2040 firmware that captures the FTDX10 SPI data stream and sends valid
 4096-byte frames to a computer over USB CDC.
 
 ## Connections
@@ -47,16 +47,16 @@ the generated RP2040 flash binary as UF2.
 
 ```powershell
 $env:PICO_SDK_PATH = "$env:USERPROFILE\pico-sdk"
-$buildDir = Join-Path $env:TEMP "ft710-spi-bridge-build"
+$buildDir = Join-Path $env:TEMP "ftdx10-spi-bridge-build"
 cmake -S . -B $buildDir -G Ninja "-DPICO_SDK_PATH=$env:PICO_SDK_PATH" -DPICO_BOARD=waveshare_rp2040_zero -DPICO_NO_PICOTOOL=1
-cmake --build $buildDir --target ft710_spi_bridge
-python tools\bin_to_uf2.py (Join-Path $buildDir "ft710_spi_bridge.bin") .\ft710_spi_bridge.uf2
+cmake --build $buildDir --target ftdx10_spi_bridge
+python tools\bin_to_uf2.py (Join-Path $buildDir "ftdx10_spi_bridge.bin") .\ftdx10_spi_bridge.uf2
 ```
 
-The final command writes `ft710_spi_bridge.uf2` to the repository root.
+The final command writes `ftdx10_spi_bridge.uf2` to the repository root.
 
 To flash it, hold **BOOTSEL** while connecting the RP2040-Zero over USB. When
-the `RPI-RP2` drive appears, copy `ft710_spi_bridge.uf2` to that drive.
+the `RPI-RP2` drive appears, copy `ftdx10_spi_bridge.uf2` to that drive.
 
 The normal firmware build sends each valid frame as 4096 raw bytes over USB
 CDC. It inserts the configured 16-byte end marker only when the final 16 bytes
